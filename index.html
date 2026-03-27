@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengguna — SMART-MBG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/design-system.css">
+    <link rel="stylesheet" href="assets/css/user-portal.css">
+    <style>
+        /* User Portal Core */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        #portal-user {
+            background: #F0F9FF;
+            flex-direction: column;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .user-portal-header {
+            background: linear-gradient(135deg, #1565C0 0%, #0288D1 100%);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .user-portal-body {
+            display: flex;
+            flex: 1;
+        }
+
+        .user-sidebar {
+            width: 220px;
+            background: white;
+            border-right: 1px solid #BFDBFE;
+            padding: 20px 0;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        .user-main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .user-page {
+            display: none;
+        }
+
+        .user-page.active {
+            display: block;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 6px;
+        }
+
+        .star {
+            font-size: 28px;
+            cursor: pointer;
+            color: #BFDBFE;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            line-height: 1;
+            display: inline-block;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .star.active {
+            color: #FFB800;
+            filter: drop-shadow(0 0 6px rgba(255, 184, 0, 0.4));
+        }
+
+        .star.active:hover {
+            transform: scale(1.3);
+            filter: drop-shadow(0 0 12px rgba(255, 184, 0, 0.6));
+        }
+
+        .star-rating:hover .star {
+            color: #90CAF9;
+        }
+
+        .star-rating:hover .star.active {
+            color: #FFB800;
+        }
+
+        .form-select-hint {
+            font-size: 11px;
+            color: #7B9BB8;
+            margin-top: 6px;
+        }
+
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        /* AI SENTIMENT ANALYZER */
+        .ai-sentiment-card {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: linear-gradient(135deg, #F0F9FF 0%, #E3F2FD 100%);
+            border: 1px solid #BFDBFE;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-sentiment-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .ai-sentiment-content {
+            flex: 1;
+        }
+
+        .ai-sentiment-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #1565C0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+
+        .ai-sentiment-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0D2B5C;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+
+        .ai-badge.positive {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .ai-badge.neutral {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .ai-badge.negative {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        /* AI CONFIDENCE SCORE */
+        .ai-confidence {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .ai-confidence-bar {
+            width: 40px;
+            height: 4px;
+            background: #E3F2FD;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .ai-confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1565C0, #42A5F5);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .ai-confidence-text {
+            color: #1565C0;
+            font-weight: 600;
+        }
+
+        /* AI INSIGHTS CARD */
+        .ai-insights-card {
+            margin-top: 14px;
+            padding: 14px;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFF3E0 100%);
+            border: 1px solid #FFE0B2;
+            border-radius: 10px;
+            border-left: 4px solid #F57C00;
+        }
+
+        .ai-insights-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #E65100;
+        }
+
+        .ai-insights-icon {
+            width: 24px;
+            height: 24px;
+            background: #FFE0B2;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .ai-insights-content {
+            font-size: 12px;
+            color: #E65100;
+            line-height: 1.5;
+        }
+
+        /* AI CLASSIFICATION BADGE */
+        .ai-classification {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            background: rgba(21, 101, 192, 0.08);
+            color: #1565C0;
+            border: 1px solid rgba(21, 101, 192, 0.2);
+        }
+
+        .ai-classification.positive {
+            background: rgba(46, 125, 50, 0.08);
+            color: #2E7D32;
+            border-color: rgba(46, 125, 50, 0.2);
+        }
+
+        .ai-classification.negative {
+            background: rgba(198, 40, 40, 0.08);
+            color: #C62828;
+            border-color: rgba(198, 40, 40, 0.2);
+        }
+
+        /* AI RISK METER */
+        .ai-risk-meter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #F5F5F5;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .ai-risk-label {
+            color: #7B9BB8;
+            font-weight: 600;
+            min-width: 50px;
+        }
+
+        .ai-risk-bar {
+            flex: 1;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ai-risk-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #2E7D32 0%, #FFB300 50%, #C62828 100%);
+            transition: width 0.3s ease;
+        }
+
+        .ai-risk-score {
+            color: #0D2B5C;
+            font-weight: 600;
+            min-width: 35px;
+            text-align: right;
+        }
+
+        /* AI LOADING ANIMATION */
+        @keyframes aiPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes aiScan {
+            0% {
+                transform: scaleX(0);
+            }
+
+            50% {
+                transform: scaleX(1);
+            }
+
+            100% {
+                transform: scaleX(0);
+            }
+        }
+
+        .ai-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            animation: aiPulse 2s ease-in-out infinite;
+        }
+
+        .ai-scan-line {
+            width: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #1565C0, transparent);
+            animation: aiScan 1.5s ease-in-out infinite;
+            border-radius: 1px;
+        }
+
+        /* AI POWERED BADGE */
+        .ai-powered-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: linear-gradient(135deg, #E3F2FD 0%, #F5F9FF 100%);
+            border: 1px solid #90CAF9;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #1565C0;
+        }
+
+        .ai-powered-dot {
+            width: 6px;
+            height: 6px;
+            background: #1565C0;
+            border-radius: 50%;
+            animation: aiPulse 1.5s ease-in-out infinite;
+        }
+
+        .photo-preview-item {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #F8FBFF;
+        }
+
+        .photo-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.6);
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        /* Custom Dropdown Styles */
+        .custom-dropdown {
+            position: relative;
+        }
+
+        .dropdown-trigger {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 14px;
+            color: #0D2B5C;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-trigger:hover {
+            border-color: #90CAF9;
+            background: #F5F9FF;
+        }
+
+        .dropdown-trigger svg {
+            transition: transform 0.2s ease;
+            color: #90CAF9;
+        }
+
+        .custom-dropdown.open .dropdown-trigger {
+            border-color: #1565C0;
+            background: #F5F9FF;
+        }
+
+        .custom-dropdown.open .dropdown-trigger svg {
+            transform: rotate(180deg);
+            color: #1565C0;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            margin-top: 4px;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .custom-dropdown.open .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #F0F9FF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s ease;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #F5F9FF;
+        }
+
+        .dropdown-item input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        .dropdown-item label {
+            cursor: pointer;
+            flex: 1;
+            margin: 0;
+            font-size: 14px;
+            color: #0D2B5C;
+        }
+
+        .dropdown-placeholder {
+            color: #7B9BB8;
+            flex: 1;
+        }
+
+        /* Selected Items Display */
+        .selected-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            min-height: 0;
+        }
+
+        .selected-item-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #E3F2FD;
+            color: #1565C0;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #BBDEFB;
+        }
+
+        .selected-item-chip button {
+            background: none;
+            border: none;
+            color: #1565C0;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            line-height: 1;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .selected-item-chip button:hover {
+            opacity: 1;
+        }
+
+        /* Enhanced Upload Zone */
+        .upload-zone-enhanced {
+            border: 2px dashed #BBDEFB;
+            border-radius: 12px;
+            padding: 32px 24px;
+            background: #F5F9FF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .upload-zone-enhanced:hover {
+            border-color: #90CAF9;
+            background: #ECEFF1;
+        }
+
+        .upload-zone-enhanced.drag-over {
+            border-color: #1565C0;
+            background: #E3F2FD;
+            transform: scale(1.02);
+        }
+
+        .upload-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .upload-icon-large {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #90CAF9;
+        }
+
+        .upload-icon-large svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-text-main {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0D2B5C;
+            margin: 0;
+        }
+
+        .upload-text-sub {
+            font-size: 13px;
+            color: #5B8CC4;
+            margin: 0;
+        }
+
+        .upload-text-hint {
+            font-size: 12px;
+            color: #7B9BB8;
+            margin: 0;
+            margin-top: 4px;
+        }
+
+        .upload-progress {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #E1F5FE;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1565C0;
+            border-radius: 3px;
+            animation: progress-animation 0.5s ease infinite;
+        }
+
+        @keyframes progress-animation {
+            0% {
+                width: 10%;
+            }
+
+            50% {
+                width: 70%;
+            }
+
+            100% {
+                width: 10%;
+            }
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #1565C0;
+            min-width: 60px;
+        }
+
+        /* Riwayat Laporan Enhanced */
+        .riwayat-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid #F0F4F8;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #90CAF9;
+            background: #F5F9FF;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1565C0;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #7B9BB8;
+            font-weight: 500;
+        }
+
+        .riwayat-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F0F4F8;
+            overflow-x: auto;
+        }
+
+        .filter-tab {
+            padding: 8px 14px;
+            border: 1px solid #BFDBFE;
+            border-radius: 20px;
+            background: white;
+            color: #5B8CC4;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab:hover {
+            border-color: #90CAF9;
+            background: #F5F9FF;
+        }
+
+        .filter-tab.active {
+            background: #1565C0;
+            color: white;
+            border-color: #1565C0;
+        }
+
+        .riwayat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .riwayat-item {
+            display: flex;
+            gap: 14px;
+            padding: 16px;
+            background: white;
+            border: 1px solid #BFDBFE;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .riwayat-item:hover {
+            border-color: #90CAF9;
+            background: #F5F9FF;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .riwayat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .riwayat-content {
+            flex: 1;
+        }
+
+        .riwayat-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0D2B5C;
+            margin-bottom: 2px;
+        }
+
+        .riwayat-id {
+            font-size: 11px;
+            color: #90CAF9;
+            font-weight: 500;
+        }
+
+        .riwayat-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+
+        .riwayat-date {
+            font-size: 11px;
+            color: #7B9BB8;
+            font-weight: 500;
+        }
+
+        .riwayat-desc {
+            font-size: 12px;
+            color: #5B8CC4;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .riwayat-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #F0F4F8;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #E3F2FD;
+            color: #1565C0;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-action:hover {
+            background: #1565C0;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        .btn-action svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .btn-secondary {
+            background: #FFF3E0;
+            color: var(--warning);
+            border: 1px solid #FFCC80;
+        }
+
+        .btn-secondary:hover {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-tertiary {
+            background: #E8F5E9;
+            color: var(--success);
+            border: 1px solid #A5D6A7;
+        }
+
+        .btn-tertiary:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #F0F4F8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0D2B5C;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #90CAF9;
+            transition: color 0.2s;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #1565C0;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #F0F4F8;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .detail-row {
+            margin-bottom: 16px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #7B9BB8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #0D2B5C;
+            line-height: 1.6;
+        }
+
+        .detail-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .detail-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .detail-image-item {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background: #F0F4F8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #BFDBFE;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .detail-image-item:hover {
+            border-color: #90CAF9;
+            background: #F5F9FF;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0D2B5C;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin-top: 6px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #1565C0;
+            background: #F5F9FF;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0D2B5C;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100px;
+            resize: vertical;
+            margin-top: 6px;
+        }
+
+        .modal-textarea:focus {
+            outline: none;
+            border-color: #1565C0;
+            background: #F5F9FF;
+        }
+
+        .btn-primary-modal {
+            padding: 10px 16px;
+            background: #1565C0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary-modal:hover {
+            background: #0d47a1;
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            padding: 10px 16px;
+            background: transparent;
+            color: #90CAF9;
+            border: 1px solid #90CAF9;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-ghost:hover {
+            background: #E3F2FD;
+            color: #1565C0;
+            border-color: #1565C0;
+        }
+
+        /* ========== IMPROVED PAGE HEADER STRUCTURE ========== */
+
+        /* Reusable Page Header Component */
+        .page-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-header-content {
+            flex: 1;
+        }
+
+        .page-header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .page-header-subtitle {
+            font-size: 13px;
+            color: #7B9BB8;
+            line-height: 1.5;
+            letter-spacing: 0.3px;
+        }
+
+        .page-header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #E3F2FD 0%, #F5F9FF 100%);
+            border: 1px solid #90CAF9;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1565C0;
+            margin-top: 12px;
+            white-space: nowrap;
+        }
+
+        .page-header-badge-dot {
+            width: 6px;
+            height: 6px;
+            background: #1565C0;
+            border-radius: 50%;
+            animation: aiPulse 1.5s ease-in-out infinite;
+        }
+
+        /* Tag Row Component */
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 10px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Improved Description Text */
+        .description-text {
+            font-size: 13px;
+            color: #7B9BB8;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+
+<body><!-- USER PORTAL -->
+    <div id="portal-user">
+        <header class="user-portal-header">
+            <div class="user-portal-logo">
+                <div class="user-portal-logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5 4.5-1.35 8-6.25 8-11.5V6L12 2z"
+                            fill="rgba(255,255,255,.9)" />
+                        <path d="M8.5 12l2.5 2.5 5-5" stroke="#1565C0" stroke-width="1.8" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg></div>
+                <div>
+                    <div class="user-portal-logo-text">SMART-MBG</div>
+                    <div class="user-portal-logo-sub">Portal Pengguna</div>
+                </div>
+            </div>
+            <div style="flex:1;display:flex;justify-content:center;">
+                <div
+                    style="background:rgba(255,255,255,.12);border-radius:12px;padding:5px 16px;font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px;">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>SDN 3 Denpasar Selatan · Bali
+                </div>
+            </div>
+            <div class="user-header-right"><button class="user-notif-btn"><svg width="16" height="16" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <div class="user-notif-dot"></div>
+                </button><button class="user-avatar-btn">SR</button></div>
+        </header>
+        <div class="user-portal-body">
+            <nav class="user-sidebar">
+                <div class="user-nav-section">Menu Utama</div>
+                <div class="user-nav-item active" onclick="showUserPage('beranda',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                        <polyline points="9,22 9,12 15,12 15,22" />
+                    </svg>Beranda </div>
+                <div class="user-nav-item" onclick="showUserPage('laporan',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>Buat Laporan </div>
+                <div class="user-nav-item" onclick="showUserPage('riwayat',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>Riwayat Laporan <span class="nav-badge red" style="margin-left:auto;">2</span></div>
+                <div class="user-nav-item" onclick="showUserPage('notifikasi',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>Notifikasi <span class="nav-badge blue" style="margin-left:auto;">4</span></div>
+                <div class="user-nav-section" style="margin-top:8px;">Informasi</div>
+                <div class="user-nav-item" onclick="showUserPage('cekgizi',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>Cek Gizi Menu </div>
+                <div class="user-nav-item" onclick="showUserPage('panduan',this)"><svg width="16" height="16"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4m0 4h.01" />
+                    </svg>Panduan MBG </div>
+                <div
+                    style="margin:0 10px;padding:14px 12px;margin-top:16px;background:linear-gradient(135deg,#EBF5FF,#E3F2FD);border:1px solid #BFDBFE;border-radius:12px;">
+                    <div style="font-size:10px;font-weight:700;color:#1565C0;margin-bottom:4px;">📞 Butuh Bantuan?</div>
+                    <div style="font-size:10px;color:#4A6491;line-height:1.5;">Hubungi hotline
+                        BGN:<br><strong>0800-246-0246</strong></div>
+                </div>
+            </nav>
+            <main class="user-main">
+                <!-- BERANDA -->
+                <div class="user-page active" id="user-page-beranda">
+                    <div class="user-welcome">
+                        <div class="user-welcome-text">
+                            <h2>Selamat Pagi,
+                                Siti Rahayu ! <svg width="24" height="24" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2"
+                                    style="display:inline;vertical-align:middle;">
+                                    <path </svg>
+                            </h2>
+                            <p>Pantau kualitas program MBG di SDN 3 Denpasar Selatan</p>
+                        </div>
+                        <div class="user-welcome-stats">
+                            <div class="user-welcome-stat">
+                                <div class="user-welcome-stat-val">12</div>
+                                <div class="user-welcome-stat-label">Laporan Saya</div>
+                            </div>
+                            <div class="user-welcome-stat">
+                                <div class="user-welcome-stat-val">4,
+                                    2</div>
+                                <div class="user-welcome-stat-label">Avg. Rating</div>
+                            </div>
+                            <div class="user-welcome-stat">
+                                <div class="user-welcome-stat-val">92%</div>
+                                <div class="user-welcome-stat-label">Terselesaikan</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-grid3 section-gap">
+                        <div class="user-stat-card">
+                            <div class="user-stat-icon" style="background:var(--light-blue);"><svg width="18"
+                                    height="18" fill="none" viewBox="0 0 24 24" stroke="var(--primary)"
+                                    stroke-width="2">
+                                    <path
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg></div>
+                            <div class="user-stat-val">12</div>
+                            <div class="user-stat-label">Total Laporan</div>
+                        </div>
+                        <div class="user-stat-card">
+                            <div class="user-stat-icon" style="background:var(--success-light);"><svg width="18"
+                                    height="18" fill="none" viewBox="0 0 24 24" stroke="var(--success)"
+                                    stroke-width="2">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg></div>
+                            <div class="user-stat-val" style="color:var(--success);">11</div>
+                            <div class="user-stat-label">Terselesaikan</div>
+                        </div>
+                        <div class="user-stat-card">
+                            <div class="user-stat-icon" style="background:var(--warning-light);"><svg width="18"
+                                    height="18" fill="none" viewBox="0 0 24 24" stroke="var(--warning)"
+                                    stroke-width="2">
+                                    <path
+                                        d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                </svg></div>
+                            <div class="user-stat-val" style="color:var(--warning);">1</div>
+                            <div class="user-stat-label">Dalam Proses</div>
+                        </div>
+                    </div>
+                    <!-- Status Laporan Terkini -->
+                    <div class="section-label" style="margin-top:32px;margin-bottom:16px;">Status Laporan Terkini</div>
+                    <div class="tracker-card section-gap" style="margin-bottom:32px;">
+                        <div class="tracker-header">
+                            <div>
+                                <div class="tracker-id">RPT-2025-07-0892</div>
+                                <div class="tracker-title">Makanan basi & tidak segar — Jum'at 18 Juli</div>
+                            </div><span class="badge badge-warn">Sedang Diproses</span>
+                        </div>
+                        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">Dilaporkan:
+                            Jum'at,
+                            18 Jul 2025 · 09:14 WIB · Kualitas Makanan,
+                            Keterlambatan</div>
+                        <div class="tracker-steps">
+                            <div class="tracker-step done">
+                                <div class="tracker-step-circle">✓</div>
+                                <div class="tracker-step-label">Diterima</div>
+                            </div>
+                            <div class="tracker-line done"></div>
+                            <div class="tracker-step done">
+                                <div class="tracker-step-circle">✓</div>
+                                <div class="tracker-step-label">Diverifikasi</div>
+                            </div>
+                            <div class="tracker-line done"></div>
+                            <div class="tracker-step current">
+                                <div class="tracker-step-circle"><svg width="16" height="16" fill="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                    </svg></div>
+                                <div class="tracker-step-label">Investigasi</div>
+                            </div>
+                            <div class="tracker-line pending"></div>
+                            <div class="tracker-step pending">
+                                <div class="tracker-step-circle">4</div>
+                                <div class="tracker-step-label">Tindakan</div>
+                            </div>
+                            <div class="tracker-line pending"></div>
+                            <div class="tracker-step pending">
+                                <div class="tracker-step-circle">5</div>
+                                <div class="tracker-step-label">Selesai</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Info hari ini -->
+                    <div class="section-label" style="margin-top:32px;margin-bottom:16px;">Info Program MBG Hari Ini
+                    </div>
+                    <div class="grid-2" style="gap:14px;margin-bottom:24px;">
+                        <div class="card" style="padding:16px 18px;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <div
+                                    style="width:36px;height:36px;border-radius:10px;background:var(--success-light);display:flex;align-items:center;justify-content:center;">
+                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--success)"
+                                        stroke-width="2">
+                                        <path d="M12 3v18m9-9H3" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:700;color:var(--text-primary);">
+                                        Menu Hari Ini </div>
+                                    <div style="font-size:10px;color:var(--text-muted);">Jum'at, 18 Juli
+                                        2025</div>
+                                </div>
+                            </div>
+                            <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">Nasi
+                                putih · Ayam goreng<br>Tumis kangkung · Tempe<br>Buah pisang</div>
+                            <div style="margin-top:10px;display:flex;align-items:center;gap:6px;"><span
+                                    style="font-size:10px;font-weight:600;color:var(--warning);">⚠ Kalori:
+                                    487 kkal</span><span style="font-size:10px;color:var(--text-muted);">·
+                                    Standar 600–700</span></div>
+                        </div>
+                        <div class="card" style="padding:16px 18px;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <div
+                                    style="width:36px;height:36px;border-radius:10px;background:var(--light-blue);display:flex;align-items:center;justify-content:center;">
+                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--primary)"
+                                        stroke-width="2">
+                                        <path d="M3 21h18V9H3v12zm9-12V3m0 6l-6-3v9m12-9l-6 3v9M3 15h18" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:700;color:var(--text-primary);">
+                                        Info Vendor </div>
+                                    <div style="font-size:10px;color:var(--text-muted);">SPPG-BA-0003</div>
+                                </div>
+                            </div>
+                            <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">
+                                UD Gizi Prima Bali</div>
+                            <div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-safe"
+                                    style="font-size:9px;">✓ Aman</span><span
+                                    style="font-size:10px;color:var(--text-muted);">Skor 88/100</span></div>
+                            <div style="margin-top:8px;font-size:11px;color:var(--text-secondary);">Rating
+                                kepuasan: <strong style="color:var(--success);">4,
+                                    4/5</strong></div>
+                        </div>
+                    </div>
+                    <div class="footer-banner">Klasifikasi Laporan <span class="footer-sep">|</span>Analisis
+                        Sentimen <span class="footer-sep">|</span>Rekomendasi Gizi Otomatis &amp;
+                        Akurat Berbasis Data </div>
+                </div>
+                <!-- LAPORAN -->
+                <div class="user-page" id="user-page-laporan">
+                    <div class="page-header-container">
+                        <div class="page-header-content">
+                            <div class="page-header-title">Buat Laporan Baru</div>
+                            <div class="page-header-subtitle">Laporkan kualitas makanan MBG yang Anda terima hari ini
+                            </div>
+                            <div class="page-header-badge">
+                                <div class="page-header-badge-dot"></div>AI-Powered Analysis
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-form-card">
+                        <div class="user-form-header">
+                            <div class="user-form-title">Form Laporan MBG</div>
+                            <div class="user-form-sub">SDN 3 Denpasar Selatan · Jum'at, 18 Juli 2025</div>
+                        </div>
+                        <div class="grid-2" style="gap:14px;">
+                            <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text"
+                                    class="form-input" value="Siti Rahayu"></div>
+                            <div class="form-group"><label class="form-label">Nomor Telepon</label><input type="text"
+                                    class="form-input" value="0812-3456-7890"></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Rating Kepuasan Hari Ini</label>
+                            <div class="star-rating" id="user-stars"><span class="star active" onclick="setUserStars(1)"
+                                    onmouseover="previewRating(1)" onmouseout="clearRatingPreview()">★</span><span
+                                    class="star active" onclick="setUserStars(2)" onmouseover="previewRating(2)"
+                                    onmouseout="clearRatingPreview()">★</span><span class="star active"
+                                    onclick="setUserStars(3)" onmouseover="previewRating(3)"
+                                    onmouseout="clearRatingPreview()">★</span><span class="star"
+                                    onclick="setUserStars(4)" onmouseover="previewRating(4)"
+                                    onmouseout="clearRatingPreview()">★</span><span class="star"
+                                    onclick="setUserStars(5)" onmouseover="previewRating(5)"
+                                    onmouseout="clearRatingPreview()">★</span></div>
+                            <div style="margin-top:8px;font-size:12px;color:#1565C0;font-weight:600;"
+                                id="rating-display">Anda memberi rating <strong id="currentRating">3</strong>/5
+                                bintang</div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Pilih Masalah yang Ditemukan</label>
+                            <div class="custom-dropdown" id="issues-dropdown">
+                                <div class="dropdown-trigger" onclick="toggleDropdown('issues-dropdown')"><span
+                                        class="dropdown-placeholder">Pilih masalah...</span><svg width="16" height="16"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg></div>
+                                <div class="dropdown-menu">
+                                    <div class="dropdown-item"
+                                        onclick="toggleIssue('kualitas', 'Kualitas Makanan', event)"><input
+                                            type="checkbox" id="issue-kualitas" value="kualitas"><label
+                                            for="issue-kualitas">Kualitas Makanan</label></div>
+                                    <div class="dropdown-item"
+                                        onclick="toggleIssue('keterlambatan', 'Keterlambatan', event)"><input
+                                            type="checkbox" id="issue-keterlambatan" value="keterlambatan"><label
+                                            for="issue-keterlambatan">Keterlambatan</label></div>
+                                    <div class="dropdown-item" onclick="toggleIssue('porsi', 'Porsi Kurang', event)">
+                                        <input type="checkbox" id="issue-porsi" value="porsi"><label
+                                            for="issue-porsi">Porsi Kurang</label>
+                                    </div>
+                                    <div class="dropdown-item" onclick="toggleIssue('pujian', 'Pujian', event)">
+                                        <input type="checkbox" id="issue-pujian" value="pujian"><label
+                                            for="issue-pujian">Pujian</label>
+                                    </div>
+                                    <div class="dropdown-item"
+                                        onclick="toggleIssue('tidakdatang', 'Tidak Datang', event)"><input
+                                            type="checkbox" id="issue-tidakdatang" value="tidakdatang"><label
+                                            for="issue-tidakdatang">Tidak Datang</label></div>
+                                    <div class="dropdown-item" onclick="toggleIssue('kebersihan', 'Kebersihan', event)">
+                                        <input type="checkbox" id="issue-kebersihan" value="kebersihan"><label
+                                            for="issue-kebersihan">Kebersihan</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="selected-issues" class="selected-items"></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Ceritakan Pengalaman
+                                Anda</label><textarea class="form-textarea" id="report-textarea"
+                                placeholder="Apa yang terjadi? Jelaskan sedetail mungkin..."
+                                oninput="analyzeSentiment(this.value)"></textarea>
+                            <div class="ai-sentiment-card" id="sentiment-card" style="display:none;">
+                                <div class="ai-sentiment-icon" id="sentiment-icon">🤖</div>
+                                <div class="ai-sentiment-content">
+                                    <div class="ai-sentiment-label"><svg width="14" height="14" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                            style="display:inline;">
+                                            <path
+                                                d="M9.663 17h4.673M12 3a9 9 0 110 18 9 9 0 010-18zM9 12a1 1 0 11-2 0 1 1 0 012 0zm6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                                        </svg>AI Sentiment Analysis</div>
+                                    <div class="ai-sentiment-value" id="sentiment-text">Analyzing...</div>
+                                </div><span class="ai-badge" id="sentiment-badge"></span>
+                            </div>
+                            <div class="ai-insights-card" id="insights-card" style="display:none;">
+                                <div class="ai-insights-header">
+                                    <div class="ai-insights-icon">💡</div>Smart Insights from AI
+                                </div>
+                                <div class="ai-insights-content" id="insights-text">Analyzing your report...
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Foto Bukti (Sangat Dianjurkan)</label>
+                            <div class="upload-zone-enhanced" id="upload-zone" ondrop="handleDrop(event)"
+                                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+                                onclick="document.getElementById('photo-input').click()"><input type="file"
+                                    id="photo-input" accept="image/*" capture="environment" style="display:none;"
+                                    onchange="handlePhotoUpload(event)" multiple />
+                                <div class="upload-content">
+                                    <div class="upload-icon-large" style="width:56px;height:56px;"><svg width="28"
+                                            height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="1.5">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                                            <circle cx="8.5" cy="8.5" r="1.5" />
+                                            <path d="M21 15l-5-5L5 21" />
+                                        </svg></div>
+                                    <div class="upload-text-main">Klik atau drag foto di sini</div>
+                                    <div class="upload-text-sub">Mendukung JPG,
+                                        PNG (Max 5MB per foto)</div>
+                                    <div class="upload-text-hint">Foto membantu proses verifikasi 3× lebih cepat
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="photo-preview" class="photo-preview"></div>
+                            <div id="upload-progress" class="upload-progress" style="display:none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div><span class="progress-text">Uploading...</span>
+                            </div>
+                        </div><button class="btn btn-primary"
+                            style="width:100%;height:46px;font-size:14px;justify-content:center;border-radius:var(--radius-btn);"><svg
+                                width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>Kirim Laporan Saya </button>
+                    </div>
+                </div>
+                <!-- RIWAYAT -->
+                <div class="user-page" id="user-page-riwayat">
+                    <div class="page-header-container">
+                        <div class="page-header-content">
+                            <div class="page-header-title">Riwayat Laporan</div>
+                            <div class="page-header-subtitle">12 laporan yang pernah Anda kirimkan</div>
+                            <div class="page-header-badge">
+                                <div class="page-header-badge-dot"></div>AI Classification
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Statistics Cards -->
+                    <div class="riwayat-stats">
+                        <div class="stat-card" onclick="filterRiwayat('all', this)" style="border: 2px solid #E3F2FD;">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Total Laporan</div>
+                        </div>
+                        <div class="stat-card" onclick="filterRiwayat('diproses', this)">
+                            <div class="stat-value" style="color: var(--warning);">1</div>
+                            <div class="stat-label" style="color: var(--warning);">Diproses</div>
+                        </div>
+                        <div class="stat-card" onclick="filterRiwayat('selesai', this)">
+                            <div class="stat-value" style="color: var(--success);">11</div>
+                            <div class="stat-label" style="color: var(--success);">Selesai</div>
+                        </div>
+                    </div>
+                    <!-- Filter Tabs -->
+                    <div class="riwayat-filters"><button class="filter-tab active"
+                            onclick="filterRiwayat('all', null, this)">Semua</button><button class="filter-tab"
+                            onclick="filterRiwayat('diproses', null, this)">Diproses
+                            (1)</button><button class="filter-tab"
+                            onclick="filterRiwayat('selesai', null, this)">Selesai (11)</button>
+                    </div>
+                    <!-- Reports List -->
+                    <div class="riwayat-list">
+                        <div class="riwayat-item">
+                            <div class="riwayat-icon" style="background:var(--warning-light);">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--warning)"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 8v4m0 4h.01" />
+                                </svg>
+                            </div>
+                            <div class="riwayat-content">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                    <div>
+                                        <div class="riwayat-title">Makanan basi & tidak segar
+                                        </div>
+                                        <div class="riwayat-id">RPT-2025-07-0892</div>
+                                    </div><span class="badge badge-warn">Diproses</span>
+                                </div>
+                                <div class="riwayat-meta"
+                                    style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                    <div style="display:flex;align-items:center;gap:8px;"><span class="riwayat-date">18
+                                            Jul 2025 · 09:14</span><span class="ai-classification negative"><svg
+                                                width="12" height="12" fill="currentColor" viewBox="0 0 24 24"
+                                                style="display:inline;margin-right:3px;">
+                                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                            </svg>High Negative</span></div>
+                                    <div class="ai-confidence"><span>92%</span>
+                                        <div class="ai-confidence-bar">
+                                            <div class="ai-confidence-fill" style="width:92%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="riwayat-desc">Makanan tiba sudah basi dan berbau
+                                    tidak sedap. Anak-anak menolak makan.</div>
+                                <div class="tag-row"><span class="tag"
+                                        style="background:var(--danger-light);border-color:#EF9A9A;color:var(--danger);">Kualitas
+                                        Makanan</span><span class="tag"
+                                        style="background:var(--warning-light);border-color:#FFCC80;color:var(--warning);">Keterlambatan</span>
+                                </div>
+                                <div class="riwayat-actions"><button class="btn-action"
+                                        onclick="openDetailModal('RPT-2025-07-0892', 'Makanan basi & tidak segar', 'warning', 'Diproses')"><svg
+                                            width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>Lihat Detail </button><button class="btn-action btn-secondary"
+                                        onclick="openEditModal('RPT-2025-07-0892', 'Makanan basi & tidak segar')"><svg
+                                            width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path
+                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>Edit </button></div>
+                            </div>
+                        </div>
+                        <div class="riwayat-item">
+                            <div class="riwayat-icon" style="background:var(--success-light);">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--success)"
+                                    stroke-width="2">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <div class="riwayat-content">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                    <div>
+                                        <div class="riwayat-title">Menu hari ini sangat enak !
+                                        </div>
+                                        <div class="riwayat-id">RPT-2025-07-0841</div>
+                                    </div><span class="badge badge-safe">Selesai</span>
+                                </div>
+                                <div class="riwayat-meta"
+                                    style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                    <div style="display:flex;align-items:center;gap:8px;"><span class="riwayat-date">15
+                                            Jul 2025 · 11:30</span><span class="ai-classification positive"><svg
+                                                width="12" height="12" fill="currentColor" viewBox="0 0 24 24"
+                                                style="display:inline;margin-right:3px;">
+                                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                            </svg>High Positive</span></div>
+                                    <div class="ai-confidence"><span>88%</span>
+                                        <div class="ai-confidence-bar">
+                                            <div class="ai-confidence-fill" style="width:88%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="riwayat-desc">Makanan hari ini sangat enak dan
+                                    bergizi. Anak-anak sangat senang dan lahap makan.</div>
+                                <div class="tag-row"><span class="tag"
+                                        style="background:var(--success-light);border-color:#A5D6A7;color:var(--success);">Pujian</span>
+                                </div>
+                                <div class="riwayat-actions"><button class="btn-action"
+                                        onclick="openDetailModal('RPT-2025-07-0841', 'Menu hari ini sangat enak!', 'success', 'Selesai')"><svg
+                                            width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>Lihat Detail </button><button class="btn-action btn-tertiary"
+                                        onclick="shareReport('RPT-2025-07-0841')"><svg width="14" height="14"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path
+                                                d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-6 12v-6m0 0l3 3m-3-3l-3 3" />
+                                        </svg>Bagikan </button></div>
+                            </div>
+                        </div>
+                        <div class="riwayat-item">
+                            <div class="riwayat-icon" style="background:var(--danger-light);">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--danger)"
+                                    stroke-width="2">
+                                    <path
+                                        d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                </svg>
+                            </div>
+                            <div class="riwayat-content">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                    <div>
+                                        <div class="riwayat-title">Vendor tidak hadir hari ini
+                                        </div>
+                                        <div class="riwayat-id">RPT-2025-07-0795</div>
+                                    </div><span class="badge badge-safe">Selesai</span>
+                                </div>
+                                <div class="riwayat-meta"
+                                    style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                    <div style="display:flex;align-items:center;gap:8px;"><span class="riwayat-date">10
+                                            Jul 2025 · 08:05</span><span class="ai-classification negative"><svg
+                                                width="12" height="12" fill="currentColor" viewBox="0 0 24 24"
+                                                style="display:inline;margin-right:3px;">
+                                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                            </svg>High Negative</span></div>
+                                    <div class="ai-confidence"><span>85%</span>
+                                        <div class="ai-confidence-bar">
+                                            <div class="ai-confidence-fill" style="width:85%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="riwayat-desc">Vendor tidak datang sama sekali pada
+                                    hari ini tanpa pemberitahuan sebelumnya.</div>
+                                <div class="tag-row"><span class="tag"
+                                        style="background:var(--danger-light);border-color:#FFCDD2;color:var(--danger);">Absensi
+                                        Vendor</span></div>
+                                <div class="riwayat-actions"><button class="btn-action"
+                                        onclick="openDetailModal('RPT-2025-07-0795', 'Vendor tidak hadir hari ini', 'danger', 'Selesai')"><svg
+                                            width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>Lihat Detail </button></div>
+                            </div>
+                        </div>
+                        <div class="riwayat-item">
+                            <div class="riwayat-icon" style="background:var(--warning-light);">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--warning)"
+                                    stroke-width="2">
+                                    <path
+                                        d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                                </svg>
+                            </div>
+                            <div class="riwayat-content">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                    <div>
+                                        <div class="riwayat-title">Porsi nasi terlalu sedikit
+                                        </div>
+                                        <div class="riwayat-id">RPT-2025-07-0760</div>
+                                    </div><span class="badge badge-safe">Selesai</span>
+                                </div>
+                                <div class="riwayat-meta"><span class="riwayat-date">7 Jul 2025
+                                        · 12:15</span></div>
+                                <div class="riwayat-desc">Porsi nasi yang diberikan sangat
+                                    sedikit,
+                                    tidak sesuai standar yang dijanjikan.</div>
+                                <div class="tag-row"><span class="tag"
+                                        style="background:var(--warning-light);border-color:#FFCC80;color:var(--warning);">Porsi
+                                        Kurang</span></div>
+                                <div class="riwayat-actions"><button class="btn-action"
+                                        onclick="openDetailModal('RPT-2025-07-0760', 'Porsi nasi terlalu sedikit', 'warning', 'Selesai')"><svg
+                                            width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>Lihat Detail </button></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer-banner" style="margin-top:24px;">Klasifikasi Laporan
+                        <span class="footer-sep">|</span>Analisis Sentimen <span class="footer-sep">|</span>Rekomendasi
+                        Gizi Otomatis &amp;
+                        Akurat Berbasis Data
+                    </div>
+                </div>
+                <!-- NOTIFIKASI -->
+                <div class="user-page" id="user-page-notifikasi">
+                    <div class="page-header-container" style="margin-bottom:20px;">
+                        <div class="page-header-content">
+                            <div class="page-header-title">Notifikasi</div>
+                            <div class="page-header-subtitle">4 notifikasi belum dibaca</div>
+                        </div>
+                    </div>
+                    <div class="card" style="padding:0;overflow:hidden;">
+                        <div
+                            style="padding:14px 18px;border-bottom:1px solid #F5F8FF;display:flex;justify-content:space-between;align-items:center;">
+                            <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Semua
+                                Notifikasi </div><button class="btn btn-ghost"
+                                style="font-size:11px;height:28px;">Tandai Semua Dibaca</button>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-dot-col">
+                                <div class="notif-unread"></div>
+                            </div>
+                            <div class="notif-icon-wrap" style="background:var(--warning-light);"><svg width="16"
+                                    height="16" fill="none" viewBox="0 0 24 24" stroke="var(--warning)"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 8v4m0 4h.01" />
+                                </svg></div>
+                            <div>
+                                <div class="notif-title">Laporan RPT-0892 sedang diinvestigasi</div>
+                                <div class="notif-desc">Tim BGN telah menghubungi vendor terkait laporan
+                                    kualitas makanan Anda. Proses investigasi berlangsung 1–3 hari.
+                                </div>
+                                <div class="notif-time">2 jam yang lalu</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-dot-col">
+                                <div class="notif-unread"></div>
+                            </div>
+                            <div class="notif-icon-wrap" style="background:var(--light-blue);"><svg width="16"
+                                    height="16" fill="none" viewBox="0 0 24 24" stroke="var(--primary)"
+                                    stroke-width="2">
+                                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                </svg></div>
+                            <div>
+                                <div class="notif-title">Analisis Gizi Menu Hari Ini Siap</div>
+                                <div class="notif-desc">AI SMART-MBG telah menganalisis menu hari ini.
+                                    Kalori: 487 kkal — perlu peningkatan protein.</div>
+                                <div class="notif-time">6 jam yang lalu</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-dot-col">
+                                <div class="notif-unread"></div>
+                            </div>
+                            <div class="notif-icon-wrap" style="background:var(--success-light);"><svg width="16"
+                                    height="16" fill="none" viewBox="0 0 24 24" stroke="var(--success)"
+                                    stroke-width="2">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg></div>
+                            <div>
+                                <div class="notif-title">Laporan RPT-0841 telah diselesaikan</div>
+                                <div class="notif-desc">Laporan "Menu hari ini sangat enak!" telah
+                                    diarsipkan sebagai feedback positif untuk vendor.</div>
+                                <div class="notif-time">Kemarin · 16:30</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-dot-col">
+                                <div class="notif-unread"></div>
+                            </div>
+                            <div class="notif-icon-wrap" style="background:var(--teal-light);"><svg width="16"
+                                    height="16" fill="none" viewBox="0 0 24 24" stroke="var(--teal)" stroke-width="2">
+                                    <path
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg></div>
+                            <div>
+                                <div class="notif-title">Pengingat: Buat Laporan Hari Ini</div>
+                                <div class="notif-desc">Anda belum membuat laporan untuk hari Jum'at
+                                    ini. Laporan Anda
+                                    sangat berarti untuk program MBG.</div>
+                                <div class="notif-time">Kemarin · 12:00</div>
+                            </div>
+                        </div>
+                        <div class="notif-item" style="opacity:.6;">
+                            <div class="notif-dot-col">
+                                <div class="notif-read"></div>
+                            </div>
+                            <div class="notif-icon-wrap" style="background:#F0F4F8;"><svg width="16" height="16"
+                                    fill="none" viewBox="0 0 24 24" stroke="var(--text-muted)" stroke-width="2">
+                                    <path
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg></div>
+                            <div>
+                                <div class="notif-title">Vendor berhasil diverifikasi ulang</div>
+                                <div class="notif-desc">UD Gizi Prima Bali telah melewati evaluasi rutin
+                                    dengan skor 88/100. Status: Aman.</div>
+                                <div class="notif-time">3 hari lalu</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer-banner" style="margin-top:24px;">Klasifikasi Laporan <span
+                            class="footer-sep">|</span>Analisis Sentimen <span class="footer-sep">|</span>Rekomendasi
+                        Gizi Otomatis &amp;
+                        Akurat Berbasis Data</div>
+                </div>
+                <!-- CEK GIZI MENU -->
+                <div class="user-page" id="user-page-cekgizi">
+                    <div class="page-header-container">
+                        <div class="page-header-content">
+                            <div class="page-header-title">Cek Gizi Menu</div>
+                            <div class="page-header-subtitle">Analisis nutrisi menu harian dengan standar gizi nasional
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="gap:14px;margin-bottom:24px;">
+                        <div class="card" style="padding:16px 18px;">
+                            <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:12px;">
+                                Menu Hari Ini</div>
+                            <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:12px;">
+                                <strong>Nasi Putih</strong>· 150g<br><strong>Ayam Goreng</strong>·
+                                80g<br><strong>Tumis Kangkung</strong>·
+                                100g<br><strong>Tempe</strong>· 60g<br><strong>Buah Pisang</strong>·
+                                100g
+                            </div>
+                            <div
+                                style="padding-top:12px;border-top:1px solid var(--card-border);font-size:11px;color:var(--text-muted);">
+                                Jum'at, 18 Juli 2025</div>
+                        </div>
+                        <div class="card" style="padding:16px 18px;">
+                            <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:12px;">
+                                Standar Gizi</div>
+                            <div style="display:flex;flex-direction:column;gap:10px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:12px;color:var(--text-secondary);">Kalori</span><strong
+                                        style="color:var(--primary);">600-700 kcal</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:12px;color:var(--text-secondary);">Protein</span><strong
+                                        style="color:var(--primary);">15-20 g</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:12px;color:var(--text-secondary);">Lemak</span><strong
+                                        style="color:var(--primary);">15-18 g</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:12px;color:var(--text-secondary);">Karbohidrat</span><strong
+                                        style="color:var(--primary);">70-80 g</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-label" style="margin-top:32px;margin-bottom:16px;">Hasil Analisis Gizi</div>
+                    <div class="grid-2" style="gap:14px;margin-bottom:24px;">
+                        <div class="card" style="padding:16px 18px;border-left:3px solid var(--warning);">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                <span
+                                    style="font-size:12px;font-weight:700;color:var(--text-primary);">Kalori</span><span
+                                    class="badge badge-warn">" Dibawah</span>
+                            </div>
+                            <div style="font-size:18px;font-weight:700;color:var(--warning);margin-bottom:4px;">
+                                487 kcal </div>
+                            <div style="font-size:11px;color:var(--text-muted);">Standar: 600-700
+                                kcal (113 kcal kurang) </div>
+                            <div
+                                style="margin-top:10px;padding:10px;background:linear-gradient(to right,#FFF3E0 0%,transparent 100%);border-radius:8px;">
+                                <div style="font-size:10px;color:var(--warning);line-height:1.6;">
+                                    <strong>💡 Saran:</strong>Tambahkan cemilan bergizi atau naikkan
+                                    porsi nasi 1/4 mangkuk.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card" style="padding:16px 18px;border-left:3px solid var(--success);">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                <span
+                                    style="font-size:12px;font-weight:700;color:var(--text-primary);">Protein</span><span
+                                    class="badge badge-safe">✓ Baik</span>
+                            </div>
+                            <div style="font-size:18px;font-weight:700;color:var(--success);margin-bottom:4px;">
+                                18 g </div>
+                            <div style="font-size:11px;color:var(--text-muted);">Standar: 15-20 g
+                                (Sesuai)</div>
+                            <div
+                                style="margin-top:10px;width:100%;height:6px;background:#E8F5E9;border-radius:4px;overflow:hidden;">
+                                <div style="width:90%;height:100%;background:var(--success);"></div>
+                            </div>
+                        </div>
+                        <div class="card" style="padding:16px 18px;border-left:3px solid var(--success);">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                <span
+                                    style="font-size:12px;font-weight:700;color:var(--text-primary);">Lemak</span><span
+                                    class="badge badge-safe">✓ Baik</span>
+                            </div>
+                            <div style="font-size:18px;font-weight:700;color:var(--success);margin-bottom:4px;">
+                                16 g </div>
+                            <div style="font-size:11px;color:var(--text-muted);">Standar: 15-18 g
+                                (Sesuai)</div>
+                            <div
+                                style="margin-top:10px;width:100%;height:6px;background:#E8F5E9;border-radius:4px;overflow:hidden;">
+                                <div style="width:85%;height:100%;background:var(--success);"></div>
+                            </div>
+                        </div>
+                        <div class="card" style="padding:16px 18px;border-left:3px solid var(--success);">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                <span
+                                    style="font-size:12px;font-weight:700;color:var(--text-primary);">Karbohidrat</span><span
+                                    class="badge badge-safe">✓ Baik</span>
+                            </div>
+                            <div style="font-size:18px;font-weight:700;color:var(--success);margin-bottom:4px;">
+                                72 g </div>
+                            <div style="font-size:11px;color:var(--text-muted);">Standar: 70-80 g
+                                (Sesuai)</div>
+                            <div
+                                style="margin-top:10px;width:100%;height:6px;background:#E8F5E9;border-radius:4px;overflow:hidden;">
+                                <div style="width:80%;height:100%;background:var(--success);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-label" style="margin-top:32px;margin-bottom:16px;">Panduan Kelayakan Gizi</div>
+                    <div class="card section-gap" style="padding:18px;">
+                        <div style="display:flex;gap:12px;margin-bottom:16px;">
+                            <div
+                                style="width:40px;height:40px;border-radius:10px;background:var(--success-light);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
+                                ✓</div>
+                            <div>
+                                <div style="font-size:12px;font-weight:700;color:var(--text-primary);">
+                                    Kelayakan: BAIK </div>
+                                <div style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-top:4px;">
+                                    Menu memenuhi 3 dari 4 kriteria gizi. Hanya kurang pada kalori.
+                                    Kualitas menu secara keseluruhan baik untuk diberikan kepada
+                                    anak-anak.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer-banner">Standar Gizi Nasional <span class="footer-sep">|</span>Dirjen PKG
+                        Kemendikbudristek 2024 <span class="footer-sep">|</span>Data dari Database Menu MBG Terpusat
+                    </div>
+                </div>
+                <!-- PANDUAN MBG -->
+                <div class="user-page" id="user-page-panduan">
+                    <!-- Hero Section -->
+                    <div class="panduan-hero">
+                        <div class="panduan-hero-content">
+                            <div class="panduan-hero-icon">
+                                <svg class="w-12 h-12" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5.951-1.429 5.951 1.429a1 1 0 001.169-1.409l-7-14z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div class="panduan-hero-title">Panduan Program MBG</div>
+                            <div class="panduan-hero-subtitle">Pelajari cara memantau gizi anak, memberikan feedback,
+                                dan berkontribusi untuk kesehatan yang lebih baik</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Access Links -->
+                    <div class="panduan-quick-links">
+                        <a href="#" class="panduan-quick-link" onclick="scrollToSection('steps'); return false;">
+                            <span class="panduan-quick-link-icon">
+                                <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4z"></path>
+                                    <path fill-rule="evenodd"
+                                        d="M3 7h14v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 9v2a2 2 0 002 2h10a2 2 0 002-2v-2H3z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                            </span>
+                            <span class="panduan-quick-link-text">Cara Kerja</span>
+                        </a>
+                        <a href="#" class="panduan-quick-link" onclick="scrollToSection('tips'); return false;">
+                            <span class="panduan-quick-link-icon">
+                                <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.343a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM16.657 15.657a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM12 17v-1a1 1 0 11-2 0v1a1 1 0 112 0zM5.343 15.657a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414l-.707.707zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zM5.343 5.343a1 1 0 001.414-1.414L6.05 3.222a1 1 0 00-1.414 1.414l.707.707zM10 7a3 3 0 110 6 3 3 0 010-6z"
+                                        fill-rule="evenodd" clip-rule="evenodd"></path>
+                                </svg>
+                            </span>
+                            <span class="panduan-quick-link-text">Tips Berguna</span>
+                        </a>
+                        <a href="#" class="panduan-quick-link" onclick="scrollToSection('faq'); return false;">
+                            <span class="panduan-quick-link-icon">
+                                <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd"
+                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                            </span>
+                            <span class="panduan-quick-link-text">Pertanyaan Umum</span>
+                        </a>
+                        <a href="#" class="panduan-quick-link" onclick="scrollToSection('contact'); return false;">
+                            <span class="panduan-quick-link-icon">
+                                <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773c1.846 3.648 4.354 6.157 7.996 7.996l.773-1.548a1 1 0 011.06-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2.57c-6.607 0-12-5.393-12-12V3z">
+                                    </path>
+                                </svg>
+                            </span>
+                            <span class="panduan-quick-link-text">Hubungi Kami</span>
+                        </a>
+                    </div>
+
+                    <!-- About Section -->
+                    <div class="card"
+                        style="padding: 24px; margin-bottom: 32px; background: linear-gradient(135deg, #F0F9FF 0%, #E3F2FD 100%); border: 1px solid #DBEAFE;">
+                        <div style="font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
+                            <svg class="w-5 h-5" fill="var(--primary)" viewBox="0 0 20 20"
+                                xmlns="http://www.w3.org/2000/svg"
+                                style="display: inline; margin-right: 8px; vertical-align: middle;">
+                                <path
+                                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z">
+                                </path>
+                            </svg>
+                            Apa itu Program Makan Bergizi (MBG)?
+                        </div>
+                        <div
+                            style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 12px;">
+                            Program Makan Bergizi adalah inisiatif kesehatan nasional yang memastikan setiap anak
+                            mendapatkan nutrisi seimbang di sekolah. Melalui platform ini, Anda dapat memantau menu,
+                            memberikan rating, dan melaporkan masalah gizi untuk perbaikan berkelanjutan.
+                        </div>
+                        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="font-size: 20px; font-weight: 700; color: var(--primary);">100%</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">Transparansi Data</div>
+                            </div>
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="font-size: 20px; font-weight: 700; color: var(--primary);">24/7</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">Monitoring Realtime</div>
+                            </div>
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="font-size: 20px; font-weight: 700; color: var(--primary);">AI</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">Analisis Otomatis</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Steps Timeline Section -->
+                    <div id="steps">
+                        <div class="panduan-section-header">
+                            <div class="panduan-section-icon">
+                                <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd"
+                                        d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V9.414l-5.293 5.293a1 1 0 01-1.414-1.414L13.586 8H12z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <h2 class="panduan-section-title">Panduan Langkah Demi Langkah</h2>
+                        </div>
+
+                        <div class="panduan-timeline">
+                            <div class="panduan-step-wrapper">
+                                <div class="panduan-step-bullet">1</div>
+                                <div class="panduan-step-card">
+                                    <div class="panduan-step-title">
+                                        <svg class="w-4 h-4" fill="var(--primary)" viewBox="0 0 20 20"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            style="display: inline; margin-right: 6px; vertical-align: middle;">
+                                            <path fill-rule="evenodd"
+                                                d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v2h16V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a2 2 0 002 2h8a2 2 0 002-2H6z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        Pantau Menu Harian
+                                    </div>
+                                    <div class="panduan-step-text">
+                                        Setiap pagi, buka aplikasi dan lihat menu makanan apa yang akan diberikan kepada
+                                        anak di sekolah hari ini. Informasi tersedia di halaman Beranda atau menu "Cek
+                                        Gizi Menu".
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panduan-step-wrapper">
+                                <div class="panduan-step-bullet">2</div>
+                                <div class="panduan-step-card">
+                                    <div class="panduan-step-title">
+                                        <svg class="w-4 h-4" fill="var(--primary)" viewBox="0 0 20 20"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            style="display: inline; margin-right: 6px; vertical-align: middle;">
+                                            <path
+                                                d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z">
+                                            </path>
+                                        </svg>
+                                        Berikan Rating & Feedback
+                                    </div>
+                                    <div class="panduan-step-text">
+                                        Setelah anak makan, buka menu "Buat Laporan" dan berikan rating kepuasan (1-5
+                                        bintang). Semakin detail feedback Anda, semakin membantu tim untuk meningkatkan
+                                        kualitas.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panduan-step-wrapper">
+                                <div class="panduan-step-bullet">3</div>
+                                <div class="panduan-step-card">
+                                    <div class="panduan-step-title">
+                                        <svg class="w-4 h-4" fill="var(--primary)" viewBox="0 0 20 20"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            style="display: inline; margin-right: 6px; vertical-align: middle;">
+                                            <path fill-rule="evenodd"
+                                                d="M7 2a1 1 0 011 1v1h2V3a1 1 0 011-1h2a1 1 0 011 1v1h4a2 2 0 012 2v2h1a1 1 0 110 2h-1v2h1a1 1 0 110 2h-1v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4H2a1 1 0 110-2h1v-2H2a1 1 0 110-2h1V6a2 2 0 012-2h4V3a1 1 0 011-1h2zm-2 8a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2zm-8 4a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        Verifikasi Data Gizi
+                                    </div>
+                                    <div class="panduan-step-text">
+                                        Sistem AI kami akan menganalisis nutrisi menu secara otomatis. Lihat detail gizi
+                                        lengkap (kalori, protein, vitamin) di halaman "Cek Gizi Menu" untuk memastikan
+                                        standar terpenuhi.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panduan-step-wrapper">
+                                <div class="panduan-step-bullet">4</div>
+                                <div class="panduan-step-card">
+                                    <div class="panduan-step-title">
+                                        <svg class="w-4 h-4" fill="var(--primary)" viewBox="0 0 20 20"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            style="display: inline; margin-right: 6px; vertical-align: middle;">
+                                            <path fill-rule="evenodd"
+                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        Pantau Status & Update
+                                    </div>
+                                    <div class="panduan-step-text">
+                                        Laporan Anda diproses oleh tim BGN. Pantau perkembangan di "Riwayat Laporan",
+                                        terima notifikasi real-time, dan lihat tindakan apa yang sudah diambil.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tips Section -->
+                    <div id="tips">
+                        <div class="panduan-section-header">
+                            <div class="panduan-section-icon">
+                                <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.343a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM16.657 15.657a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM12 17v-1a1 1 0 11-2 0v1a1 1 0 112 0zM5.343 15.657a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414l-.707.707zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zM5.343 5.343a1 1 0 001.414-1.414L6.05 3.222a1 1 0 00-1.414 1.414l.707.707zM10 7a3 3 0 110 6 3 3 0 010-6z"
+                                        fill-rule="evenodd" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <h2 class="panduan-section-title">Tips & Trik untuk Hasil Maksimal</h2>
+                        </div>
+
+                        <div class="panduan-tips">
+                            <div class="panduan-tip-card">
+                                <div class="panduan-tip-icon">
+                                    <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd"
+                                            d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                                            clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-tip-title">Ambil Foto yang Berkualitas</div>
+                                <div class="panduan-tip-text">
+                                    Saat melaporkan masalah, gunakan pencahayaan alami dan ambil foto dari berbagai
+                                    sudut. Foto jernih membantu tim BGN memverifikasi dengan cepat.
+                                </div>
+                            </div>
+
+                            <div class="panduan-tip-card">
+                                <div class="panduan-tip-icon">
+                                    <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-tip-title">Jelaskan Secara Detail</div>
+                                <div class="panduan-tip-text">
+                                    Sebutkan: APA yang terjadi, KAPAN terjadi, SIAPA yang terlibat, dan DAMPAKNYA.
+                                    Contoh: "Makanan sampai jam 11.30, anak-anak lapar dan tidak fokus belajar."
+                                </div>
+                            </div>
+
+                            <div class="panduan-tip-card">
+                                <div class="panduan-tip-icon">
+                                    <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor"
+                                            stroke-width="2"></circle>
+                                        <circle cx="10" cy="10" r="5" fill="currentColor"></circle>
+                                    </svg>
+                                </div>
+                                <div class="panduan-tip-title">Berikan Rating yang Jujur</div>
+                                <div class="panduan-tip-text">
+                                    Rating Anda adalah feedback berharga. Berikan pujian untuk hal baik dan kritik
+                                    konstruktif untuk perbaikan. Kejujuran membantu program berkembang lebih baik.
+                                </div>
+                            </div>
+
+                            <div class="panduan-tip-card">
+                                <div class="panduan-tip-icon">
+                                    <svg class="w-6 h-6" fill="var(--primary)" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M10 2a6 6 0 100 12 6 6 0 000-12zM2 10a8 8 0 1116 0 8 8 0 01-16 0z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-tip-title">Aktifkan Notifikasi</div>
+                                <div class="panduan-tip-text">
+                                    Aktifkan notifikasi push untuk mendapat update status laporan dan pengumuman
+                                    penting. Jangan lewatkan informasi kritis tentang program.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Section -->
+                    <div id="faq">
+                        <div class="panduan-section-header">
+                            <div class="panduan-section-icon">
+                                <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd"
+                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <h2 class="panduan-section-title">Pertanyaan yang Sering Diajukan</h2>
+                        </div>
+
+                        <div class="panduan-faq">
+                            <div class="panduan-faq-item">
+                                <div class="panduan-faq-question" onclick="toggleFAQ(this)">
+                                    <span>Berapa lama laporan diproses?</span>
+                                    <span class="panduan-faq-toggle">▼</span>
+                                </div>
+                                <div class="panduan-faq-answer">
+                                    Laporan akan diproses dalam 24-48 jam kerja. Anda akan menerima notifikasi saat ada
+                                    update status. Untuk laporan prioritas (masalah kesehatan), kami proses dalam 4-6
+                                    jam.
+                                </div>
+                            </div>
+
+                            <div class="panduan-faq-item">
+                                <div class="panduan-faq-question" onclick="toggleFAQ(this)">
+                                    <span>Apa yang terjadi dengan data gizi saya?</span>
+                                    <span class="panduan-faq-toggle">▼</span>
+                                </div>
+                                <div class="panduan-faq-answer">
+                                    Data gizi Anda disimpan aman dan hanya diakses oleh tim verifikasi resmi. Kami tidak
+                                    membagikan informasi pribadi kepada pihak ketiga. Semua data terenkripsi dan
+                                    dilindungi sesuai standar keamanan nasional.
+                                </div>
+                            </div>
+
+                            <div class="panduan-faq-item">
+                                <div class="panduan-faq-question" onclick="toggleFAQ(this)">
+                                    <span>Bagaimana jika saya tidak setuju dengan respons tim?</span>
+                                    <span class="panduan-faq-toggle">▼</span>
+                                </div>
+                                <div class="panduan-faq-answer">
+                                    Anda dapat membuat appeal langsung melalui menu "Buat Appeal" di detail laporan. Tim
+                                    akan meninjau kembali dalam 5-7 hari kerja dengan evaluasi yang lebih mendalam.
+                                </div>
+                            </div>
+
+                            <div class="panduan-faq-item">
+                                <div class="panduan-faq-question" onclick="toggleFAQ(this)">
+                                    <span>Bisakah saya melaporkan masalah yang sama berulang kali?</span>
+                                    <span class="panduan-faq-toggle">▼</span>
+                                </div>
+                                <div class="panduan-faq-answer">
+                                    Ya, setiap insiden baru harus dilaporkan terpisah dengan bukti dan detail terbaru.
+                                    Pola masalah berulang akan kami eskalasi ke tingkat yang lebih tinggi untuk tindakan
+                                    korektif yang lebih serius.
+                                </div>
+                            </div>
+
+                            <div class="panduan-faq-item">
+                                <div class="panduan-faq-question" onclick="toggleFAQ(this)">
+                                    <span>Apa arti simbol dan status yang berbeda?</span>
+                                    <span class="panduan-faq-toggle">▼</span>
+                                </div>
+                                <div class="panduan-faq-answer"
+                                    style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;"><span style=\"display:
+                                            inline-block; width: 12px; height: 12px; background: #FFC107; border-radius:
+                                            50%; flex-shrink: 0;\"></span> <span><strong>Pending</strong> = Menunggu
+                                            review awal</span></div>
+                                    <div style="display: flex; align-items: center; gap: 8px;"><span style=\"display:
+                                            inline-block; width: 12px; height: 12px; background: #2196F3; border-radius:
+                                            50%; flex-shrink: 0;\"></span> <span><strong>Diproses</strong> = Sedang
+                                            diselidiki</span></div>
+                                    <div style="display: flex; align-items: center; gap: 8px;"><span style=\"display:
+                                            inline-block; width: 12px; height: 12px; background: #4CAF50; border-radius:
+                                            50%; flex-shrink: 0;\"></span> <span><strong>Terselesaikan</strong> =
+                                            Masalah sudah ditangani</span></div>
+                                    <div style="display: flex; align-items: center; gap: 8px;"><span style=\"display:
+                                            inline-block; width: 12px; height: 12px; background: #F44336; border-radius:
+                                            50%; flex-shrink: 0;\"></span> <span><strong>Tertolak</strong> = Memerlukan
+                                            informasi/bukti tambahan</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Section -->
+                    <div id="contact">
+                        <div class="panduan-section-header">
+                            <div class="panduan-section-icon">
+                                <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773c1.846 3.648 4.354 6.157 7.996 7.996l.773-1.548a1 1 0 011.06-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2.57c-6.607 0-12-5.393-12-12V3z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h2 class="panduan-section-title">Hubungi Kami</h2>
+                        </div>
+
+                        <div class="panduan-contact-grid">
+                            <div class="panduan-contact-card">
+                                <div class="panduan-contact-icon">
+                                    <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z">
+                                        </path>
+                                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-contact-label">Email</div>
+                                <div class="panduan-contact-value">support@smart-mbg.go.id</div>
+                                <div class="panduan-contact-meta">Respon dalam 24 jam</div>
+                            </div>
+
+                            <div class="panduan-contact-card">
+                                <div class="panduan-contact-icon">
+                                    <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd"
+                                            d="M17.778 8.222c-4.296-4.296-11.26-4.296-15.556 0A1 1 0 01.808 6.808c4.872-4.872 12.792-4.872 17.664 0a1 1 0 01-1.414 1.414zM14.95 11.05a7 7 0 00-9.9 0 1 1 0 01-1.414-1.414 9 9 0 0112.728 0 1 1 0 01-1.414 1.414zM12.12 13.88a3 3 0 00-4.242 0 1 1 0 01-1.415-1.415 5 5 0 017.072 0 1 1 0 01-1.415 1.415zM9 16a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+                                            clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-contact-label">Hotline Telepon</div>
+                                <div class="panduan-contact-value">0800-246-0246</div>
+                                <div class="panduan-contact-meta">Senin-Jumat 08:00-17:00 WIB</div>
+                            </div>
+
+                            <div class="panduan-contact-card">
+                                <div class="panduan-contact-icon">
+                                    <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd"
+                                            d="M2 5a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2h-2.93l-1.286 1.286A1 1 0 110 16a1 1 0 011-1V5z"
+                                            clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-contact-label">Live Chat</div>
+                                <div class="panduan-contact-value">Buka Aplikasi</div>
+                                <div class="panduan-contact-meta">Realtime support tersedia</div>
+                            </div>
+
+                            <div class="panduan-contact-card">
+                                <div class="panduan-contact-icon">
+                                    <svg class="w-6 h-6" fill="white" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd"
+                                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                                            clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div class="panduan-contact-label">Kantor</div>
+                                <div class="panduan-contact-value">Jakarta Pusat</div>
+                                <div class="panduan-contact-meta">Dirjen PKG Kemendikbudristek</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA Section -->
+                    <div class="card"
+                        style="padding: 28px; text-align: center; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%); border: 1px solid #CDDC39; margin-bottom: 24px;">
+                        <div style="font-size: 18px; font-weight: 700; color: #558B2F; margin-bottom: 8px;">
+                            Siap Memulai?
+                        </div>
+                        <div style="font-size: 13px; color: #7CB342; margin-bottom: 16px;">
+                            Mulai pantau gizi anak dan berkontribusi untuk kesehatan yang lebih baik sekarang juga.
+                        </div>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="navigateTo('beranda')"
+                                style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 12px; transition: all 0.3s; display: flex; align-items: center; gap: 6px;">
+                                <svg class="w-4 h-4" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4z"></path>
+                                    <path fill-rule="evenodd"
+                                        d="M3 7h14v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 9v2a2 2 0 002 2h10a2 2 0 002-2v-2H3z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                                Lihat Menu Harian
+                            </button>
+                            <button onclick="navigateTo('laporan')"
+                                style="padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 12px; transition: all 0.3s; display: flex; align-items: center; gap: 6px;">
+                                <svg class="w-4 h-4" fill="white" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z">
+                                    </path>
+                                </svg>
+                                Buat Laporan Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="footer-banner">
+                        Transparansi Data • Kesehatan Anak • Nutrisi Berkualitas • Kontribusi Komunitas
+                    </div>
+                </div>
+
+                <script>
+                    function toggleFAQ(element) {
+                        element.classList.toggle('active');
+                    }
+
+                    function scrollToSection(sectionId) {
+                        const element = document.getElementById(sectionId);
+                        if (element) {
+                            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+
+                    function navigateTo(page) {
+                        // Implement navigation logic
+                        console.log('Navigate to:', page);
+                    }
+                </script>
+            </main>
+        </div>
+    </div>
+    <!-- DETAIL MODAL -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon" id="modalIcon" style="background:var(--light-blue);">📋</div>
+                    <div>
+                        <div id="modalTitle">Detail Laporan</div>
+                        <div style="font-size:11px;color:#90CAF9;font-weight:500;margin-top:2px;" id="modalId">
+                            RPT-2025-07-0000</div>
+                    </div>
+                </div><button class="modal-close" onclick="closeDetailModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-row">
+                    <div class="detail-label">Status Laporan</div><span class="detail-badge" id="modalStatus"
+                        style="background:#E3F2FD;color:#1565C0;">Diproses</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Tanggal Dilaporkan</div>
+                    <div class="detail-value" id="modalDate">18 Jul 2025 · 09:14</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Deskripsi Laporan</div>
+                    <div class="detail-value" id="modalDesc">Makanan tiba sudah basi dan berbau tidak sedap.
+                        Anak-anak menolak makan.</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Kategori Masalah</div>
+                    <div id="modalTags" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+                </div>
+                <div class="detail-row" style="margin-top:16px;padding-top:16px;border-top:1px solid #BFDBFE;">
+                    <div class="detail-label" style="margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#1565C0" stroke-width="2">
+                            <path
+                                d="M9.663 17h4.673M12 3a9 9 0 110 18 9 9 0 010-18zM9 12a1 1 0 11-2 0 1 1 0 012 0zm6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                        </svg>AI Analysis & Risk Assessment
+                    </div>
+                    <div class="ai-risk-meter">
+                        <div class="ai-risk-label">Risk Level</div>
+                        <div class="ai-risk-bar">
+                            <div class="ai-risk-fill" id="modalRiskFill" style="width:75%;"></div>
+                        </div>
+                        <div class="ai-risk-score" id="modalRiskScore">75%</div>
+                    </div>
+                    <div
+                        style="margin-top:10px;padding:10px;background:#FFF8E1;border-left:3px solid #F57C00;border-radius:6px;">
+                        <div style="font-size:11px;font-weight:600;color:#E65100;margin-bottom:4px;">💡 Smart
+                            Recommendation</div>
+                        <div style="font-size:11px;color:#E65100;line-height:1.5;" id="modalRecommendation">Sistem
+                            merekomendasikan follow-up langsung dengan vendor dalam 24 jam.</div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Foto Bukti</div>
+                    <div class="detail-images">
+                        <div class="detail-image-item"><svg width="24" height="24" fill="none" viewBox="0 0 24 24"
+                                stroke="#90CAF9" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <path d="M21 15l-5-5L5 21" />
+                            </svg></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn-ghost" onclick="closeDetailModal()">Tutup</button><button
+                    class="btn-primary-modal" onclick="downloadReport()"><svg width="14" height="14" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                        style="display:inline;margin-right:4px;">
+                        <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>Download </button></div>
+        </div>
+    </div>
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon" style="background:#FFF3E0;color:var(--warning);">✎</div>
+                    <div>
+                        <div>Edit Laporan</div>
+                        <div style="font-size:11px;color:#90CAF9;font-weight:500;margin-top:2px;" id="editModalId">
+                            RPT-2025-07-0000</div>
+                    </div>
+                </div><button class="modal-close" onclick="closeEditModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-row">
+                    <div class="detail-label">Judul Laporan</div><input type="text" class="modal-input" id="editTitle"
+                        placeholder="Masukkan judul laporan" value="Makanan basi &amp; tidak segar" />
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Deskripsi Detail</div><textarea class="modal-textarea" id="editDesc"
+                        placeholder="Jelaskan detail masalah yang Anda alami">Makanan tiba sudah basi dan berbau tidak sedap. Anak-anak menolak makan.</textarea>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Pilih Masalah</div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><label
+                            style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#F5F9FF;border-radius:6px;cursor:pointer;font-size:12px;"><input
+                                type="checkbox" checked>Kualitas Makanan </label><label
+                            style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#F5F9FF;border-radius:6px;cursor:pointer;font-size:12px;"><input
+                                type="checkbox" checked>Keterlambatan </label></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn-ghost" onclick="closeEditModal()">Batal</button><button
+                    class="btn-primary-modal" onclick="saveEditReport()">Simpan Perubahan</button></div>
+        </div>
+    </div>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/portals.js"></script>
+    <script> // User portal page manager
+
+        function showUserPage(id, el) {
+            document.querySelectorAll('.user-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.user-nav-item').forEach(n => n.classList.remove('active'));
+
+            const page = document.getElementById('user-page-' + id);
+            if (page) page.classList.add('active');
+
+            if (el) el.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize user portal
+        UserPortal.init();
+
+        // Photo Upload
+        const uploadedPhotos = [];
+
+        function handlePhotoUpload(event) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+
+            const preview = document.getElementById('photo-preview');
+
+            Array.from(files).forEach((file) => {
+                const reader = new FileReader();
+
+                reader.onload = (e) => {
+                    const photoData = {
+                        name: file.name, data: e.target.result
+                    }
+
+                        ;
+                    uploadedPhotos.push(photoData);
+
+                    const item = document.createElement('div');
+                    item.className = 'photo-preview-item';
+                    item.innerHTML = ` <img src="${e.target.result}" alt="Uploaded photo" /> <button class="photo-preview-remove" onclick="removePhoto(this)" title="Hapus" >×</button> `;
+                    preview.appendChild(item);
+                }
+
+                    ;
+                reader.readAsDataURL(file);
+            });
+
+            // Reset input for re-upload
+            event.target.value = '';
+        }
+
+        function removePhoto(btn) {
+            const item = btn.closest('.photo-preview-item');
+            const index = Array.from(item.parentElement.children).indexOf(item);
+            uploadedPhotos.splice(index, 1);
+            item.remove();
+        }
+
+        // Custom Dropdown Functions
+        const selectedIssues = {}
+
+            ;
+
+        // Star Rating Function
+        function setUserStars(rating) {
+            const stars = document.querySelectorAll('#user-stars .star');
+
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                }
+
+                else {
+                    star.classList.remove('active');
+                }
+            });
+
+            // Update display
+            document.getElementById('currentRating').textContent = rating;
+        }
+
+        function previewRating(rating) {
+            const stars = document.querySelectorAll('#user-stars .star');
+
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.style.color = '#FFB800';
+                    star.style.filter = 'drop-shadow(0 0 6px rgba(255, 184, 0, 0.4))';
+                }
+
+                else {
+                    star.style.color = '#BFDBFE';
+                    star.style.filter = 'none';
+                }
+            });
+        }
+
+        function clearRatingPreview() {
+            const stars = document.querySelectorAll('#user-stars .star');
+
+            stars.forEach((star) => {
+                star.style.color = '';
+                star.style.filter = '';
+            });
+        }
+
+        function toggleDropdown(dropdownId) {
+            const dropdown = document.getElementById(dropdownId);
+            dropdown.classList.toggle('open');
+        }
+
+        function toggleIssue(value, label, event) {
+            event.stopPropagation();
+            const checkbox = event.currentTarget.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+
+            if (checkbox.checked) {
+                selectedIssues[value] = label;
+            }
+
+            else {
+                delete selectedIssues[value];
+            }
+
+            updateSelectedIssuesDisplay();
+        }
+
+        function updateSelectedIssuesDisplay() {
+            const container = document.getElementById('selected-issues');
+            container.innerHTML = '';
+
+            Object.entries(selectedIssues).forEach(([value, label]) => {
+                const chip = document.createElement('div');
+                chip.className = 'selected-item-chip';
+
+                chip.innerHTML = `${label}<button onclick="removeIssue('${value}')">✕</button>`;
+                container.appendChild(chip);
+            });
+        }
+
+        function removeIssue(value) {
+            delete selectedIssues[value];
+            const checkbox = document.getElementById('issue-' + value);
+            if (checkbox) checkbox.checked = false;
+            updateSelectedIssuesDisplay();
+        }
+
+        // Drag & Drop Functions
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('upload-zone');
+            zone.classList.add('drag-over');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('upload-zone');
+            zone.classList.remove('drag-over');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('upload-zone');
+            zone.classList.remove('drag-over');
+
+            const files = event.dataTransfer.files;
+            const input = document.getElementById('photo-input');
+
+            // Create a DataTransfer object to assign files to input
+            const dt = new DataTransfer();
+            Array.from(files).forEach(file => dt.items.add(file));
+            input.files = dt.files;
+
+            // Trigger upload handler
+            handlePhotoUpload({
+                target: input
+            });
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdowns = document.querySelectorAll('.custom-dropdown.open');
+
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        });
+
+        // Riwayat Filter Function
+        function filterRiwayat(filterType, statCard, filterBtn) {
+
+            // Update active stat card
+            if (statCard) {
+                document.querySelectorAll('.stat-card').forEach(card => {
+                    card.style.border = '2px solid #F0F4F8';
+                });
+                statCard.style.border = '2px solid #E3F2FD';
+            }
+
+            // Update active filter button
+            if (filterBtn) {
+                document.querySelectorAll('.filter-tab').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                filterBtn.classList.add('active');
+            }
+
+            // Filter reports based on type
+            const items = document.querySelectorAll('.riwayat-item');
+
+            items.forEach(item => {
+                if (filterType === 'all') {
+                    item.style.display = 'flex';
+                }
+
+                else if (filterType === 'diproses') {
+                    const badge = item.querySelector('.badge-warn');
+                    item.style.display = badge ? 'flex' : 'none';
+                }
+
+                else if (filterType === 'selesai') {
+                    const badge = item.querySelector('.badge-safe');
+                    item.style.display = badge ? 'flex' : 'none';
+                }
+            });
+        }
+
+        // Modal Functions
+        function openDetailModal(reportId, title, type, status) {
+            const modal = document.getElementById('detailModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalId = document.getElementById('modalId');
+            const modalStatus = document.getElementById('modalStatus');
+            const modalIcon = document.getElementById('modalIcon');
+
+            // Set title and ID
+            modalTitle.textContent = title;
+            modalId.textContent = reportId;
+
+            // Set icon and status badge styling based on type
+            const typeColors = {
+                'warning': {
+                    bg: '#FFF3E0', color: 'var(--warning)', icon: '⚠️'
+                }
+
+                ,
+                'success': {
+                    bg: '#E8F5E9', color: 'var(--success)', icon: '✓'
+                }
+
+                ,
+                'danger': {
+                    bg: '#FFCDD2', color: 'var(--danger)', icon: '✕'
+                }
+            }
+
+                ;
+
+            const typeColor = typeColors[type] || typeColors['warning'];
+            modalIcon.style.background = typeColor.bg;
+            modalIcon.style.color = typeColor.color;
+            modalIcon.textContent = typeColor.icon;
+
+            // Set status badge
+            const statusColors = {
+                'Diproses': {
+                    bg: '#E3F2FD', color: '#1565C0'
+                }
+
+                ,
+                'Selesai': {
+                    bg: '#E8F5E9', color: '#2E7D32'
+                }
+
+                ,
+                'Ditindaklanjuti': {
+                    bg: '#E3F2FD', color: '#1565C0'
+                }
+            }
+
+                ;
+
+            const statusColor = statusColors[status] || statusColors['Diproses'];
+            modalStatus.style.background = statusColor.bg;
+            modalStatus.style.color = statusColor.color;
+            modalStatus.textContent = status;
+
+            // AI Risk Assessment
+            const riskFill = document.getElementById('modalRiskFill');
+            const riskScore = document.getElementById('modalRiskScore');
+            const recommendation = document.getElementById('modalRecommendation');
+
+            let riskLevel = 65,
+                recommendText = '';
+
+            if (type === 'danger') {
+                riskLevel = 95;
+                recommendText = '🚨 URGENT: Insiden kritis terdeteksi. Tim BGN akan kontak vendor dalam <2 jam. Segera dokumentasikan bukti lengkap.';
+            }
+
+            else if (type === 'warning') {
+                riskLevel = 75;
+                recommendText = '⚠️ Risk Menengah: Masalah serius terdeteksi. Follow-up dengan vendor dalam 24 jam direkomendasikan.';
+            }
+
+            else if (type === 'success') {
+                riskLevel = 15;
+                recommendText = '✅ Risk Rendah: Laporan positif. Vendor akan mendapat apresiasi dalam system reward kami.';
+            }
+
+            riskFill.style.width = riskLevel + '%';
+            riskScore.textContent = riskLevel + '%';
+            recommendation.textContent = recommendText;
+
+            // Show modal
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function openEditModal(reportId, title) {
+            const modal = document.getElementById('editModal');
+            const editId = modal.querySelector('#editModalId');
+            const editTitle = modal.querySelector('#editTitle');
+
+            editId.textContent = reportId;
+            editTitle.value = title;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function saveEditReport() {
+            const modal = document.getElementById('editModal');
+            const reportId = modal.querySelector('#editModalId').textContent;
+            const title = document.getElementById('editTitle').value;
+            const desc = document.getElementById('editDesc').value;
+
+            // Show success message
+            alert(`Report $ {
+                    reportId
+                }
+
+                updated successfully !\\nJudul: $ {
+                    title
+                }
+
+                `);
+            closeEditModal();
+        }
+
+        function shareReport(reportId) {
+            const shareText = `Saya ingin berbagi laporan $ {
+                reportId
+            }
+
+            . Silakan gunakan link berikut untuk melihatnya.`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'SMART-MBG Report',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(err => console.log('Share cancelled'));
+            }
+
+            else {
+
+                // Fallback: copy to clipboard
+                const url = `$ {
+                window.location.href
+            }
+
+            #$ {
+                reportId
+            }
+
+            `;
+
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('Link laporan disalin ke clipboard!');
+                });
+            }
+        }
+
+        function downloadReport() {
+            const reportId = document.getElementById('modalId').textContent;
+
+            alert(`Mengunduh laporan $ {
+                    reportId
+                }
+
+                ...`);
+        }
+
+        // AI SENTIMENT ANALYZER
+        function analyzeSentiment(text) {
+            const sentimentCard = document.getElementById('sentiment-card');
+            const insightsCard = document.getElementById('insights-card');
+            const sentimentIcon = document.getElementById('sentiment-icon');
+            const sentimentText = document.getElementById('sentiment-text');
+            const sentimentBadge = document.getElementById('sentiment-badge');
+            const insightsText = document.getElementById('insights-text');
+
+            if (text.trim().length < 5) {
+                sentimentCard.style.display = 'none';
+                insightsCard.style.display = 'none';
+                return;
+            }
+
+            sentimentCard.style.display = 'flex';
+
+            // Simple AI sentiment detection based on keywords
+            const negativeWords = ['basi',
+                'tidak segar',
+                'rusak',
+                'membusuk',
+                'tidak enak',
+                'kotor',
+                'bercemar',
+                'asin',
+                'pahit',
+                'aneh',
+                'berbau',
+                'anak menolak',
+                'terlalu sedikit',
+                'tidak hadir',
+                'absen',
+                'terlambat',
+                'buruk',
+                'jelek'];
+            const positiveWords = ['enak',
+                'sangat enak',
+                'lezat',
+                'segar',
+                'bergizi',
+                'senang',
+                'lahap',
+                'puas',
+                'bagus',
+                'sempurna',
+                'cantik',
+                'rapi',
+                'bersih',
+                'tepat waktu',
+                'berkualitas',
+                'mantap'];
+
+            const lowerText = text.toLowerCase();
+            let negativeCount = 0,
+                positiveCount = 0;
+
+            negativeWords.forEach(word => negativeCount += (lowerText.match(new RegExp(word, 'g')) || []).length);
+            positiveWords.forEach(word => positiveCount += (lowerText.match(new RegExp(word, 'g')) || []).length);
+
+            let sentiment = 'neutral',
+                icon = '😐',
+                confidence = 75;
+
+            if (negativeCount > positiveCount && negativeCount > 0) {
+                sentiment = 'negative';
+                icon = '😞';
+                confidence = 85 + Math.min(negativeCount * 3, 10);
+                sentimentBadge.textContent = 'High Negative';
+                sentimentBadge.className = 'ai-badge negative';
+                sentimentText.textContent = 'Laporan Anda menunjukkan masalah serius dengan makanan/layanan';
+                insightsText.textContent = '⚠️ AI mendeteksi keluhan tingkat tinggi. Rekomendasi: Tim BGN akan memprioritaskan investigasi Anda dalam 1-2 jam.';
+            }
+
+            else if (positiveCount > negativeCount && positiveCount > 0) {
+                sentiment = 'positive';
+                icon = '😊';
+                confidence = 80 + Math.min(positiveCount * 3, 10);
+                sentimentBadge.textContent = 'High Positive';
+                sentimentBadge.className = 'ai-badge positive';
+                sentimentText.textContent = 'Laporan Anda menunjukkan kepuasan dengan makanan/layanan';
+                insightsText.textContent = '✨ Terima kasih! Laporan positif Anda dicatat untuk apresiasi vendor. Target: Program terus meningkat berkat feedback Anda.';
+            }
+
+            else {
+                sentiment = 'neutral';
+                icon = '🤔';
+                confidence = 65;
+                sentimentBadge.textContent = 'Neutral';
+                sentimentBadge.className = 'ai-badge neutral';
+                sentimentText.textContent = 'Laporan Anda bersifat faktual dan objektif';
+                insightsText.textContent = '📋 AI merekomendasikan: Tambahkan detail lebih spesifik untuk analisis lebih akurat.';
+            }
+
+            sentimentIcon.textContent = icon;
+            confidence = Math.min(confidence, 99);
+
+            sentimentText.textContent = (sentiment === 'negative' ? '⚠️ ' : sentiment === 'positive' ? '✨ ' : '📋 ') + sentimentText.textContent + ` ($ {
+                    confidence
+                }
+
+                % confidence)`;
+
+            insightsCard.style.display = 'block';
+        }
+
+    </script>
+</body>
+
+</html>
